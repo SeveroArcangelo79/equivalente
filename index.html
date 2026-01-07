@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Resistencia Equivalente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .window {
+            background: #ffffff;
+            width: 900px;
+            height: 650px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            display: flex;
+            overflow: hidden;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .sidebar {
+            width: 200px;
+            background: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .instruction {
+            font-size: 10px;
+            text-align: center;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .example {
+            font-size: 9px;
+            font-style: italic;
+            color: #808080;
+            text-align: center;
+            margin-bottom: 0;
+        }
+
+        .input-area {
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+
+        .expression-input {
+            width: 100%;
+            padding: 8px 10px;
+            font-size: 12px;
+            border: 1px solid #d0d0d0;
+            border-radius: 4px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .expression-input:focus {
+            outline: none;
+            border-color: #0078d4;
+        }
+
+        .validation-message {
+            font-size: 8px;
+            min-height: 12px;
+            margin-top: 5px;
+            padding-left: 2px;
+        }
+
+        .validation-message.success {
+            color: #008000;
+        }
+
+        .validation-message.error {
+            color: #ff0000;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 8px 12px;
+            font-size: 10px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            border: 1px solid #adadad;
+            border-radius: 4px;
+            background: #e1e1e1;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #d0d0d0;
+        }
+
+        button:active {
+            background: #c0c0c0;
+        }
+
+        .result-container {
+            padding: 20px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .result-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .result-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #008000;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-value.error {
+            color: #d9534f;
+            font-size: 14px;
+        }
+
+        .unit-selector {
+            padding: 4px 8px;
+            font-size: 10px;
+            border: 1px solid #adadad;
+            border-radius: 4px;
+            background: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            cursor: pointer;
+        }
+
+        .unit-selector:focus {
+            outline: 1px solid #0078d4;
+        }
+
+        .canvas-frame {
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            background: #f5f5f5;
+            padding: 10px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .canvas-title {
+            font-size: 10px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        #circuitCanvas {
+            background: #f5f5f5;
+            width: 100%;
+            flex: 1;
+        }
+
+        .sidebar-title {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .history-container {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #d0d0d0;
+            border-radius: 4px;
+            background: #ffffff;
+            margin-bottom: 10px;
+            padding: 5px;
+        }
+
+        .history-item {
+            font-size: 9px;
+            font-family: 'Courier New', monospace;
+            padding: 5px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            word-wrap: break-word;
+        }
+
+        .history-item:hover {
+            background: #e8f4f8;
+        }
+
+        .history-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .history-buttons button {
+            width: 100%;
+        }
+
+        .history-container::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        .history-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .history-container::-webkit-scrollbar-thumb {
+            background: #c0c0c0;
+            border-radius: 4px;
+        }
+
+        .history-container::-webkit-scrollbar-thumb:hover {
+            background: #a0a0a0;
+        }
+
+        @media (max-width: 900px) {
+            .window {
+                width: 100%;
+                height: auto;
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-top: 1px solid #e0e0e0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="window">
+        <div class="main-content">
+            <div class="title">Calculadora de Resistencia Equivalente</div>
+            <div class="instruction">Operador '+' para serie, '//' para paralelo y '( )' para agrupar.</div>
+            <div class="example">Ejemplo 1: (10k + 220) // 4.7k</div>
+            <div class="example">Ejemplo 2: (10000//220) + 4700</div>
+            <div class="input-area">
+                <input type="text" id="expressionInput" class="expression-input" autocomplete="off">
+                <div id="validationMessage" class="validation-message"></div>
+            </div>
+            <div class="button-row">
+                <button onclick="calculate()">Calcular</button>
+                <button onclick="clearFields()">Limpiar</button>
+                <button onclick="copyResult()">Copiar</button>
+                <button onclick="window.close()">Salir</button>
+            </div>
+            <div class="result-container">
+                <div class="result-label-row">
+                    <div id="resultValue" class="result-value"></div>
+                    <select id="unitSelector" class="unit-selector" onchange="updateResultDisplay()">
+                        <option value="Ω">Ω</option>
+                        <option value="kΩ">kΩ</option>
+                        <option value="MΩ">MΩ</option>
+                    </select>
+                </div>
+            </div>
+            <div class="canvas-frame">
+                <div class="canvas-title">Representación del Circuito</div>
+                <canvas id="circuitCanvas"></canvas>
+            </div>
+        </div>
+        <div class="sidebar">
+            <div class="sidebar-title">Historial</div>
+            <div id="historyList" class="history-container"></div>
+            <div class="history-buttons">
+                <button onclick="loadFromHistorySelected()">Cargar</button>
+                <button onclick="clearHistory()">Limpiar</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        class Resistor{constructor(_0x5e2c,_0x1d8f=null){if(typeof _0x5e2c!=='number'||_0x5e2c<=0)throw new Error('El valor debe ser un número positivo');this.value=_0x5e2c;this.node=_0x1d8f||{value:_0x5e2c,operation:null,left:null,right:null}}add(_0x4c7e){const _0x2f1a=this.value+_0x4c7e.value;const _0x8b3d={value:_0x2f1a,operation:'series',left:this.node,right:_0x4c7e.node};return new Resistor(_0x2f1a,_0x8b3d)}parallel(_0x6d9e){if(this.value===0||_0x6d9e.value===0)throw new Error('No se puede calcular paralelo con resistencia cero');const _0x7a2c=(this.value*_0x6d9e.value)/(this.value+_0x6d9e.value);const _0x9f4b={value:_0x7a2c,operation:'parallel',left:this.node,right:_0x6d9e.node};return new Resistor(_0x7a2c,_0x9f4b)}}class _0x5c8d{_0x3e7f(_0x2a1c){try{return eval(_0x2a1c)}catch(_0x8f2a){throw new Error('Expresión inválida: '+_0x8f2a.message)}}}class _0x7e9a{constructor(_0x4f2b){this._0x8f2a=_0x4f2b;this._0x3c9d=_0x4f2b.getContext('2d');this._0x6c1a={resistor:'#D4A574',wire:'#333333',text:'#0066CC',bg:'#F5F5F5'}}_0x6b8c(_0x1a3e){const _0x9d4f=this._0x8f2a.width;const _0x2c7a=this._0x8f2a.height;this._0x3c9d.clearRect(0,0,_0x9d4f,_0x2c7a);this._0x3c9d.fillStyle=this._0x6c1a.bg;this._0x3c9d.fillRect(0,0,_0x9d4f,_0x2c7a);const _0x8e1b=50;const _0x5f9c=_0x2c7a/2;const _0x7c1f=_0x9d4f-50;this._0x3d2e(_0x1a3e,_0x8e1b,_0x5f9c,_0x7c1f,_0x5f9c)}_0x3d2e(_0x4e8a,_0x9b5d,_0x6f2c,_0x1e9b,_0x8a7c){if(!_0x4e8a.operation){this._0x5a3b(_0x9b5d,_0x6f2c,_0x1e9b,_0x8a7c,_0x4e8a.value)}else if(_0x4e8a.operation==='series'){const _0x2d5e=(_0x9b5d+_0x1e9b)/2;this._0x3d2e(_0x4e8a.left,_0x9b5d,_0x6f2c,_0x2d5e-10,_0x6f2c);this._0x3d2e(_0x4e8a.right,_0x2d5e+10,_0x6f2c,_0x1e9b,_0x8a7c)}else if(_0x4e8a.operation==='parallel'){const _0x6c9f=40;const _0x7d2c=_0x6f2c-_0x6c9f;const _0x9e4f=_0x6f2c+_0x6c9f;this._0x3c9d.strokeStyle=this._0x6c1a.wire;this._0x3c9d.lineWidth=2;this._0x3c9d.beginPath();this._0x3c9d.moveTo(_0x9b5d,_0x6f2c);this._0x3c9d.lineTo(_0x9b5d,_0x7d2c);this._0x3c9d.stroke();this._0x3c9d.beginPath();this._0x3c9d.moveTo(_0x9b5d,_0x6f2c);this._0x3c9d.lineTo(_0x9b5d,_0x9e4f);this._0x3c9d.stroke();this._0x3c9d.beginPath();this._0x3c9d.moveTo(_0x1e9b,_0x8a7c);this._0x3c9d.lineTo(_0x1e9b,_0x7d2c);this._0x3c9d.stroke();this._0x3c9d.beginPath();this._0x3c9d.moveTo(_0x1e9b,_0x8a7c);this._0x3c9d.lineTo(_0x1e9b,_0x9e4f);this._0x3c9d.stroke();this._0x3d2e(_0x4e8a.left,_0x9b5d,_0x7d2c,_0x1e9b,_0x7d2c);this._0x3d2e(_0x4e8a.right,_0x9b5d,_0x9e4f,_0x1e9b,_0x9e4f)}}_0x5a3b(_0x6b1a,_0x2c8d,_0x1f5e,_0x8a9c,_0x4e7b){const _0x9c3e=60;const _0x5d9f=15;const _0x7a2e=(_0x6b1a+_0x1f5e)/2;this._0x3c9d.strokeStyle=this._0x6c1a.wire;this._0x3c9d.lineWidth=2;this._0x3c9d.beginPath();this._0x3c9d.moveTo(_0x6b1a,_0x2c8d);this._0x3c9d.lineTo(_0x7a2e-_0x9c3e/2,_0x2c8d);this._0x3c9d.stroke();this._0x3c9d.beginPath();this._0x3c9d.moveTo(_0x7a2e+_0x9c3e/2,_0x2c8d);this._0x3c9d.lineTo(_0x1f5e,_0x2c8d);this._0x3c9d.stroke();this._0x3c9d.fillStyle=this._0x6c1a.resistor;this._0x3c9d.strokeStyle='#8B6914';this._0x3c9d.lineWidth=2;this._0x3c9d.fillRect(_0x7a2e-_0x9c3e/2,_0x2c8d-_0x5d9f/2,_0x9c3e,_0x5d9f);this._0x3c9d.strokeRect(_0x7a2e-_0x9c3e/2,_0x2c8d-_0x5d9f/2,_0x9c3e,_0x5d9f);this._0x3c9d.fillStyle=this._0x6c1a.text;this._0x3c9d.font='bold 9px Arial';this._0x3c9d.textAlign='center';this._0x3c9d.fillText(this._0x4e9c(_0x4e7b),_0x7a2e,_0x2c8d-_0x5d9f/2-10)}_0x4e9c(_0x3a8f){if(_0x3a8f>=1000000)return(_0x3a8f/1000000).toFixed(2)+'MΩ';else if(_0x3a8f>=1000)return(_0x3a8f/1000).toFixed(2)+'kΩ';else return _0x3a8f.toFixed(1)+'Ω'}}let _0x2e9b=null;let _0x8d4c=null;let _0x6f7a=[];let _0x9d2c=new _0x5c8d();let _0x4a2f=null;let _0x7b6d=-1;function _0x1e5c(){const _0x6b1e=document.getElementById('circuitCanvas');_0x6b1e.width=_0x6b1e.offsetWidth;_0x6b1e.height=_0x6b1e.offsetHeight;_0x4a2f=new _0x7e9a(_0x6b1e);document.getElementById('expressionInput').addEventListener('keypress',(_0x8f3a)=>{if(_0x8f3a.key==='Enter')_0x5a8c()});document.getElementById('expressionInput').addEventListener('input',_0x9e1f);_0x4d3a();_0x7c2e()}function _0x3f4b(_0x2c7e){_0x2c7e=_0x2c7e.replace(/(\d+(?:\.\d+)?)\s*k/gi,(_0x4f2a,_0x7e4c)=>{return(parseFloat(_0x7e4c)*1000).toString()});_0x2c7e=_0x2c7e.replace(/(\d+(?:\.\d+)?)\s*m/gi,(_0x9c1f,_0x6d4a)=>{return(parseFloat(_0x6d4a)*1000000).toString()});_0x2c7e=_0x2c7e.replace(/(\d+(?:\.\d+)?)/g,'new Resistor($1)');_0x2c7e=_0x2c7e.replace(/\)\s*\/\/\s*new/g,').parallel(new');_0x2c7e=_0x2c7e.replace(/\)\s*\+\s*new/g,').add(new');const _0x8e7f=(_0x2c7e.match(/\(/g)||[]).length;const _0x7d9e=(_0x2c7e.match(/\)/g)||[]).length;if(_0x8e7f>_0x7d9e)_0x2c7e+=')'.repeat(_0x8e7f-_0x7d9e);return _0x2c7e}function _0x9e1f(){const _0x5a2c=document.getElementById('expressionInput').value;const _0x3c8f=document.getElementById('validationMessage');if(!_0x5a2c){_0x3c8f.textContent='';return}const _0x2a7e=_0x5a2c.match(/(?<!\/)\/(?!\/)/g);if(_0x2a7e){_0x3c8f.textContent='⚠️ Use "//" para paralelo';_0x3c8f.className='validation-message error'}else{_0x3c8f.textContent='✓ Sintaxis correcta';_0x3c8f.className='validation-message success'}}function _0x5a8c(){const _0x6c1a=document.getElementById('expressionInput').value.trim();const _0x9d5b=document.getElementById('resultValue');if(!_0x6c1a){alert('Por favor, ingrese una expresión.');return}const _0x8e2c=/^[0-9. +/()kmKM]+$/;if(!_0x8e2c.test(_0x6c1a)){_0x9d5b.textContent='Expresión Inválida';_0x9d5b.className='result-value error';alert('La expresión contiene caracteres no válidos.');return}const _0x4f9a=_0x6c1a.match(/(?<!\/)\/(?!\/)/g);if(_0x4f9a){_0x9d5b.textContent='Expresión Inválida';_0x9d5b.className='result-value error';alert('La expresión contiene caracteres no válidos o un operador "//" incompleto.');return}try{const _0x7d3c=_0x3f4b(_0x6c1a);const _0x5e8f=_0x9d2c._0x3e7f(_0x7d3c);_0x2e9b=_0x5e8f.value;_0x8d4c=_0x5e8f.node;_0x1d7f();_0x4a2f._0x6b8c(_0x5e8f.node);_0x6f7a.unshift({expression:_0x6c1a,result:_0x5e8f.value});if(_0x6f7a.length>10)_0x6f7a.pop();_0x9a5e();_0x7c2e()}catch(_0x6b2d){_0x9d5b.textContent='Error Inesperado';_0x9d5b.className='result-value error';alert('No se pudo procesar la expresión:\n\n'+_0x6b2d.message)}}function _0x1d7f(){if(_0x2e9b===null)return;const _0x3e7a=document.getElementById('resultValue');const _0x8c4f=document.getElementById('unitSelector');const _0x9f1e=_0x8c4f.value;let _0x4c8a=_0x2e9b;const _0x7e3d={'kΩ':1000,'MΩ':1000000,'Ω':1};_0x4c8a/=_0x7e3d[_0x9f1e];const _0x2d6f=_0x8e3f(_0x4c8a);_0x3e7a.textContent=`Req = ${_0x2d6f}`;_0x3e7a.className='result-value'}function _0x8e3f(_0x6a9c){let _0x8b2e;if(_0x6a9c>=1000)_0x8b2e=2;else if(_0x6a9c>=10)_0x8b2e=3;else if(_0x6a9c>=1)_0x8b2e=3;else _0x8b2e=4;const _0x5f3c=parseFloat(_0x6a9c.toFixed(_0x8b2e));if(_0x5f3c===Math.floor(_0x5f3c))return _0x5f3c.toString();return _0x5f3c.toFixed(_0x8b2e).replace(/\.?0+$/,'').replace('.',',')}function clearFields(){document.getElementById('expressionInput').value='';document.getElementById('resultValue').textContent='';document.getElementById('validationMessage').textContent='';_0x2e9b=null;_0x8d4c=null;const _0x3e8b=document.getElementById('circuitCanvas');const _0x7a4c=_0x3e8b.getContext('2d');_0x7a4c.clearRect(0,0,_0x3e8b.width,_0x3e8b.height);_0x7a4c.fillStyle='#f5f5f5';_0x7a4c.fillRect(0,0,_0x3e8b.width,_0x3e8b.height);document.getElementById('expressionInput').focus()}function copyResult(){if(_0x2e9b===null){alert('No hay resultado para copiar');return}const _0x9d2f=document.getElementById('resultValue').textContent;navigator.clipboard.writeText(_0x9d2f).then(()=>{alert('Resultado copiado al portapapeles')}).catch(()=>{const _0x6c1e=document.createElement('textarea');_0x6c1e.value=_0x9d2f;document.body.appendChild(_0x6c1e);_0x6c1e.select();document.execCommand('copy');document.body.removeChild(_0x6c1e);alert('Resultado copiado al portapapeles')})}function _0x7c2e(){const _0x4f8a=document.getElementById('historyList');_0x4f8a.innerHTML='';_0x6f7a.forEach((_0x2b5c,_0x5a7d)=>{const _0x9f2e=document.createElement('div');_0x9f2e.className='history-item';_0x9f2e.onclick=()=>{_0x7b6d=_0x5a7d;document.querySelectorAll('.history-item').forEach((_0x6d8c,_0x3f2a)=>{_0x6d8c.style.background=_0x3f2a===_0x5a7d?'#e8f4f8':''})};_0x9f2e.ondblclick=()=>_0x5e8d(_0x5a7d);const _0x8c7d=_0x2a6f(_0x2b5c.result);_0x9f2e.textContent=`${_0x2b5c.expression} = ${_0x8c7d}`;_0x4f8a.appendChild(_0x9f2e)})}function _0x2a6f(_0x5d9f){if(_0x5d9f>=1000000)return(_0x5d9f/1000000).toFixed(2)+'MΩ';else if(_0x5d9f>=1000)return(_0x5d9f/1000).toFixed(2)+'kΩ';else return _0x5d9f.toFixed(1)+'Ω'}function _0x5e8d(_0x7a2e){const _0x4e9c=_0x6f7a[_0x7a2e];document.getElementById('expressionInput').value=_0x4e9c.expression;document.getElementById('expressionInput').focus()}function loadFromHistorySelected(){if(_0x7b6d>=0&&_0x7b6d<_0x6f7a.length)_0x5e8d(_0x7b6d);else alert('Por favor, seleccione un elemento del historial')}function clearHistory(){if(confirm('¿Limpiar todo el historial?')){_0x6f7a=[];_0x7b6d=-1;_0x9a5e();_0x7c2e()}}function _0x9a5e(){localStorage.setItem('resistorHistory',JSON.stringify(_0x6f7a))}function _0x4d3a(){const _0x3a8f=localStorage.getItem('resistorHistory');if(_0x3a8f)_0x6f7a=JSON.parse(_0x3a8f)}window.addEventListener('load',_0x1e5c);window.addEventListener('resize',()=>{const _0x9d2c=document.getElementById('circuitCanvas');const _0x6b1e=_0x9d2c.offsetWidth;const _0x8f3a=_0x9d2c.offsetHeight;if(_0x6b1e>0&&_0x8f3a>0){_0x9d2c.width=_0x6b1e;_0x9d2c.height=_0x8f3a;if(_0x8d4c)_0x4a2f._0x6b8c(_0x8d4c)}});function calculate(){_0x5a8c()}function updateResultDisplay(){_0x1d7f()}
+    </script>
+</body>
+</html>
